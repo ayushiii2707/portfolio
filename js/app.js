@@ -892,10 +892,24 @@
     gpt.last = e && typeof e === "object" ? e : gpt.last;
     return typeof e === "string" ? e : e.a;
   }
+  // project questions are answered live from GitHub (js/github.js); hand-written answers are the offline fallback
+  function gptLive(e) {
+    if (!e || typeof e !== "object" || !e.gh || !window.GH?.repos.length) return e;
+    if (e.gh === "projects-more") return { ...e, more: GH.topic("projects").a };
+    if (e.gh === "languages") return { ...e, a: GH.topic("languages", e.a).a };
+    return GH.topic(e.gh) || e;
+  }
   function gptPick(q) {
     const T = gptTokens(q), joined = " " + T.join(" ") + " ";
     const follow = T.length && T.every((t) => GPT_FOLLOW.has(t)) && T.some((t) => ["more", "elaborate", "continue", "deeper", "detail", "explain", "else"].includes(t));
     if (follow) return gpt.last?.more ? { a: gpt.last.more } : ASK.qa.find((e) => e.q === "tell me more");
+    const repo = window.GH?.matchRepo(q, T);
+    if (repo) return GH.repoAnswer(repo, q, T);
+    const e = gptPickLocal(q, T, joined);
+    if ((e === ASK.fallback || e === ASK.unknown.a) && window.GH?.repos.length) return GH.search(T, q) || e;
+    return gptLive(e);
+  }
+  function gptPickLocal(q, T, joined) {
     const raw = q.toLowerCase().replace(/[’]/g, "'").replace(/[^a-z' ]/g, "").replace(/\s+/g, " ").trim();
     const exact = ASK.qa.find((e) => [e.q, ...e.alts].some((p) => p.replace(/[^a-z' ]/g, "").trim() === raw));
     if (exact) return exact;
@@ -927,7 +941,7 @@
     const inner = $(".gpt-thread .inner", w.body);
     const a = h('<div class="gpt-a"><span class="cursor"></span></div>');
     inner.append(a);
-    await sleep(600);
+    await Promise.all([sleep(600), Promise.race([window.GH ? GH.load() : null, sleep(6000)])]);
     const full = gptAnswer(q).toLowerCase(), words = full.split(/(\s+)/);
     let out = "";
     for (const wd of words) {
@@ -1531,6 +1545,7 @@
   ls                 list files
   cat <file>         read a file (try: cat about-me.md)
   open <app|note>    open an app or note (try: open music)
+  projects           ${S.first}'s GitHub projects (live)
   socials            where to find ${S.first}
   contact            how to reach ${S.first}
   neofetch           system info
@@ -1567,6 +1582,15 @@
       }
       case "cd": P(arg && !["~", "/", "..", "."].includes(arg) ? `cd: permission denied: ${arg} (nice try)` : "", arg ? "err" : ""); break;
       case "pwd": P(`/Users/${S.username}`); break;
+      case "projects": case "repos": case "github": {
+        P("fetching from github…");
+        const show = (g) => {
+          if (!g) return termPrint(w, `couldn't reach github. see <a class="lk" href="${esc(S.socials.github.url)}" target="_blank" rel="noopener">${esc(S.socials.github.url)}</a>`, "raw");
+          termPrint(w, g.repos.map((r) => { const d = r.summary || r.description; return `<span class="dir">${esc(r.title)}</span>${r.language ? ` <span style="opacity:.6">(${esc(r.language)})</span>` : ""}\n  ${esc(d.slice(0, 110))}${d.length > 110 ? "…" : ""}\n  <a class="lk" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url.replace("https://", ""))}</a>`; }).join("\n"), "raw");
+        };
+        (window.GH ? GH.load() : Promise.resolve(null)).then(show, () => show(null));
+        break;
+      }
       case "socials":
         termPrint(w, Object.entries(S.socials).map(([k, v]) => `${k.padEnd(9)} <a class="lk" href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.url)}</a>`).join("\n"), "raw");
         break;
@@ -1729,6 +1753,8 @@
     documents: { name: "Documents", ico: UI.doc, items: () => NOTES.map(noteFile) },
     downloads: { name: "Downloads", ico: UI.download, items: () => [] },
     pictures: { name: "Pictures", ico: UI.image, items: () => PHOTOS.map(photoFile) },
+    projects: { name: "Projects", ico: UI.doc, get empty() { return window.GH?.data ? "Couldn't reach GitHub right now." : "Loading projects from GitHub…"; },
+      items: () => (window.GH?.repos || []).map((r) => ({ name: r.title, kind: `GitHub repo${r.language ? " · " + r.language : ""}`, ico: () => icon("folder"), open: () => window.open(r.url, "_blank", "noopener") })) },
     portfolio: { name: "Portfolio", tag: "#ff453a", items: () => NOTES.filter((n) => ["experience", "hackathons", "community"].includes(n.id)).map(noteFile) },
     important: { name: "Important", tag: "#ff9f0a", items: () => NOTES.filter((n) => ["about-me", "hit-me-up"].includes(n.id)).map(noteFile) },
     ideas: { name: "Ideas", tag: "#bf5af2", items: () => NOTES.filter((n) => ["writing", "how-i-think"].includes(n.id)).map(noteFile) },
@@ -1742,7 +1768,7 @@
     w.body.innerHTML = `
       <aside class="fd-side scroll" data-drag>${TRAFFIC}<div style="height:8px"></div>
         ${side("recents")}<div class="side-item" role="button" style="opacity:.6"><span class="ico">${UI.share.replace("<svg", '<svg width="15" height="15"')}</span>Shared</div>
-        <div class="side-label">Favourites</div>${["applications", "desktop", "documents", "downloads", "pictures"].map(side).join("")}
+        <div class="side-label">Favourites</div>${["applications", "projects", "desktop", "documents", "downloads", "pictures"].map(side).join("")}
         <div class="side-label">Tags</div>${["portfolio", "important", "ideas"].map(side).join("")}
         <div class="side-label">Locations</div>${["icloud", "home", "airdrop", "bin"].map(side).join("")}
       </aside>
@@ -1771,6 +1797,7 @@
     });
     w.body.addEventListener("dblclick", (e) => { const it = e.target.closest("[data-item]"); if (it) fdOpen(w, +it.dataset.item); });
     fdGo(w, arg || "recents");
+    if (window.GH) GH.load().then(() => { if (wins.finder === w && w.state.hist[w.state.hp] === "projects") fdDraw(w); });
   };
   APPS.finder.open = (w, arg) => fdGo(w, arg);
   function fdGo(w, key) {

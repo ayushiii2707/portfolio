@@ -496,8 +496,8 @@ window.CHATS = [
    each entry: q = the question, alts = other ways people ask it,
    keys = strong words that point straight at this answer, a = the answer. */
 window.ASK = {
-  suggestions: ["who is ayushi?", "why should i hire you?", "tell me about your hackathons", "what's your ideal day?"],
-  intro: "hey! it's ayushi — well, the ai version. ask me anything: work, hackathons, harry potter, life.",
+  suggestions: ["who is ayushi?", "what's on your github?", "what are you working on right now?", "why should i hire you?"],
+  intro: "hey! it's ayushi — well, the ai version. ask me anything: work, hackathons, harry potter, life. project answers come live from my github.",
   qa: [
     /* 👋 about ayushi */
     { q: "who is ayushi ranjan?", alts: ["who are you", "tell me about yourself", "introduce yourself", "about you", "who is she", "what do you do", "what are you studying", "what is your branch", "which degree", "how old are you", "what is your age", "intro"], keys: ["who", "yourself", "introduce", "introduction", "age", "old", "branch", "degree", "major", "studying"],
@@ -550,7 +550,7 @@ window.ASK = {
       a: "I try to figure out what went wrong and what I could do better next time. Losing isn't particularly fun, obviously, but I don't want one unsuccessful attempt to become a reason to stop experimenting." },
 
     /* 💻 technology & ai */
-    { q: "what are your technical skills?", alts: ["tech stack", "skills", "what languages do you know", "programming languages", "do you know python", "tools you use", "frameworks", "databases"], keys: ["skill", "skills", "stack", "language", "languages", "python", "sql", "fastapi", "pytorch", "langchain", "docker", "tools", "framework", "frameworks", "database", "databases", "c++", "technical"],
+    { gh: "languages", q: "what are your technical skills?", alts: ["tech stack", "skills", "what languages do you know", "programming languages", "do you know python", "tools you use", "frameworks", "databases"], keys: ["skill", "skills", "stack", "language", "languages", "python", "sql", "fastapi", "pytorch", "langchain", "docker", "tools", "framework", "frameworks", "database", "databases", "c++", "technical"],
       a: "I work with Python, C++ and SQL, and have explored FastAPI, REST APIs, JWT authentication and Tailwind CSS. On the AI/ML side, I've worked with RAG, LangChain, spaCy, Scikit-learn and PyTorch, alongside PostgreSQL, MySQL, SQLite, SQLAlchemy, Git and Docker." },
     { q: "what interests you most about ai?", alts: ["why ai", "why artificial intelligence", "what excites you about ai", "thoughts on ai"], keys: ["ai", "artificial", "intelligence", "excites"],
       a: "How accessible it's making building things! I love that ideas which previously required considerable technical resources can now be turned into working products much more easily. I'm particularly interested in AI applications, automations and making these systems genuinely useful." },
@@ -621,20 +621,18 @@ window.ASK = {
     { q: "what internships have you done?", alts: ["experience", "work experience", "internships", "reliance", "fynd", "where have you interned", "past jobs", "previous work"], keys: ["internships", "interned", "experience", "reliance", "fynd", "mdm", "previous", "past"],
       a: "Two so far! This summer (May–Aug 2026) I was an MDM Summer Intern at Reliance Retail, building an enterprise RAG system that searches 10,000+ documents by meaning. Before that, I was a Data Analyst Intern at Fynd, where I built a GenAI text-to-SQL tool that works across 20+ tables. The full version is in the 💼 experience note." },
     { q: "what's your best project?", alts: ["best project", "favourite project", "proudest project", "your best work", "llm security project"], keys: ["best", "proudest", "leblanc", "cwe", "security", "vulnerability", "vulnerabilities", "benchmark"],
-      a: "Probably LeBlanc, my capstone — we checked if security hints + scanner-guided fixes still make LLM code safer, and cut vulnerability rates by 14–22 points at $0. Deep dive: https://github.com/ayushiii2707/CWE-Aware-LLM-Code-Security-Repair", more: "Beyond LeBlanc there's Flourish (AI workplace wellness, built at the BRG hackathon), a hybrid RAG chatbot, HeatGuard (heatwave forecasts on Kubernetes) and EvidentAI, which is still cooking. All on https://github.com/ayushiii2707" },
+      a: "Probably LeBlanc, my capstone — we checked if security hints + scanner-guided fixes still make LLM code safer, and cut vulnerability rates by 14–22 points at $0. Deep dive: https://github.com/ayushiii2707/CWE-Aware-LLM-Code-Security-Repair", gh: "projects-more" },
 
-    { q: "what did you build at the brg hackathon?", alts: ["what did you build at brg", "what did you make at the brg hackathon", "what did you build at the tiaa hackathon", "what did you make at tiaa", "what did you make at brg", "brg project", "tiaa project", "what was your hackathon project", "what did you build at your first hackathon", "flourish", "tell me about flourish", "what is flourish"], keys: ["flourish", "wellness", "burnout", "tea", "build"],
+    { q: "what did you build at the brg hackathon?", alts: ["what did you build at brg", "what did you make at the brg hackathon", "what did you build at the tiaa hackathon", "what did you make at tiaa", "what did you make at brg", "brg project", "tiaa project", "what was your hackathon project", "what did you build at your first hackathon"], keys: ["wellness", "burnout", "tea", "build"],
       a: "Flourish — an AI workplace wellness app with LLM stress check-ins, an ML burnout predictor, an energy-aware scheduler and a 'tone shield' for spicy emails. Code: https://github.com/ayushiii2707/Flourish · demo: https://tea-hack.vercel.app", more: "Under the hood: React + TypeScript on the front, FastAPI on the back, Groq-hosted Llama 3 for the language bits and an XGBoost + Random Forest + Gradient Boosting ensemble for burnout. It also has a safe-cab booking flow and an invisible-labour tracker for unpaid work at home." },
-    { q: "what projects have you worked on?", alts: ["projects", "your projects", "her projects", "tell me about her projects", "what are her projects", "tell me about your projects", "tell me more about your projects", "what have you built", "what have you made", "show me your work", "what kind of stuff have you made", "side projects", "github projects", "what's on your github", "personal projects"], keys: ["project", "projects", "built", "work", "portfolio"],
-      a: "They're all on GitHub (https://github.com/ayushiii2707)! LeBlanc is my capstone on making AI-written code safer, Flourish is the AI wellness app from the BRG hackathon, plus a hybrid RAG chatbot, HeatGuard and EvidentAI. Some are polished, some are very much learning projects — ask me about any of them.", more: "Quick tour: Flourish predicts burnout and rewrites spicy emails; the RAG chatbot mixes FAISS + BM25 with a reranker; HeatGuard forecasts heatwaves 7 days out from real IMD data; EvidentAI shows what changed between doc versions (still cooking). Honestly, a couple are learning projects more than polished products — and I'm happy to admit it." },
-    { q: "any other projects?", alts: ["more projects", "other projects", "any other projects", "what else have you built", "what else have you made", "anything else you've built", "more of your work", "other stuff you've built"], keys: ["other", "else"],
-      a: "Sure! Flourish (AI workplace wellness, from the BRG hackathon), a hybrid RAG chatbot with a 3D frontend, HeatGuard (7-day heatwave forecasts on Kubernetes) and EvidentAI, which is still cooking. The code for all of them is on https://github.com/ayushiii2707", more: "Quick tour: Flourish predicts burnout and rewrites spicy emails; the RAG chatbot mixes FAISS + BM25 with a reranker; HeatGuard forecasts heatwaves 7 days out from real IMD data; EvidentAI shows what changed between doc versions (still cooking). Honestly, a couple are learning projects more than polished products — and I'm happy to admit it." },
-    { q: "tell me about heatguard", alts: ["heatguard", "heatwave project", "heatwave forecast", "cloud computing project", "weather project"], keys: ["heatguard", "heatwave", "weather", "forecast", "kubernetes", "cloud"],
-      a: "HeatGuard forecasts max temperatures 7 days out for ten Indian cities using real IMD data, and flags heatwaves — all Dockerised and running on Kubernetes. Code: https://github.com/ayushiii2707/CC-Mini-Project---Heatwave-Forecast" },
-    { q: "tell me about your rag chatbot", alts: ["hybrid rag chatbot", "rag chatbot", "chatbot project", "hybrid rag"], keys: ["chatbot", "hybrid", "bm25", "faiss"],
-      a: "A hybrid RAG chatbot: FAISS + BM25 search, a cross-encoder reranker, guardrails against prompt injection — and a 3D Three.js frontend, because why not. Code: https://github.com/ayushiii2707/Hybrid-RAG-Chatbot" },
-    { q: "what is evidentai?", alts: ["evidentai", "evident ai", "tell me about evidentai", "what are you building now on github", "newest project", "latest project"], keys: ["evidentai", "evident", "latest", "newest"],
-      a: "My newest one, still cooking! EvidentAI digs through technical docs to show exactly what changed between versions — and what that change might break. Code: https://github.com/ayushiii2707/EvidentAI" },
+    { gh: "projects", q: "what projects have you worked on?", alts: ["projects", "your projects", "her projects", "tell me about her projects", "what are her projects", "tell me about your projects", "tell me more about your projects", "what have you built", "what have you made", "show me your work", "what kind of stuff have you made", "side projects", "github projects", "what's on your github", "personal projects", "repos", "repositories", "your repos", "github repos", "github", "your github", "what is on your github"], keys: ["project", "projects", "built", "work", "portfolio"],
+      a: "They're all on GitHub (https://github.com/ayushiii2707)! LeBlanc (my capstone on making AI-written code safer), LangBridge (teaching a robot arm skills demonstrated on a different robot, through language), ADIS (a local hub that security-audits repos and reviews design docs), SentinelAI (a responsible-AI audit of a cybersecurity alert prioritiser), Flourish (AI workplace wellness, from the BRG hackathon) and a hybrid RAG chatbot. Ask me about any of them." },
+    { gh: "projects", q: "any other projects?", alts: ["more projects", "other projects", "any other projects", "what else have you built", "what else have you made", "anything else you've built", "more of your work", "other stuff you've built"], keys: ["other", "else"],
+      a: "Sure! LeBlanc (my capstone on making AI-written code safer), LangBridge (teaching a robot arm skills demonstrated on a different robot, through language), ADIS (a local hub that security-audits repos and reviews design docs), SentinelAI (a responsible-AI audit of a cybersecurity alert prioritiser), Flourish (AI workplace wellness, from the BRG hackathon) and a hybrid RAG chatbot. The code for all of them is on https://github.com/ayushiii2707" },
+    { gh: "latest", q: "what are you working on right now?", alts: ["what are you building now", "what are you building now on github", "newest project", "latest project", "most recent project", "recent project", "current project", "what are you currently working on", "what's new on your github"], keys: ["latest", "newest", "recent", "current", "currently", "now"],
+      a: "Most recently, LangBridge — a study on whether a robot arm can pick up a skill that was only ever demonstrated on a different robot, by sharing language labels. Code: https://github.com/ayushiii2707/LangBridge-Borrowing-Skills-Across-Robots-Through-Language" },
+    { gh: "count", q: "how many projects do you have?", alts: ["how many projects", "how many repos", "how many repositories", "number of projects", "how many github repos"], keys: ["many", "count", "number"],
+      a: "Six public projects on GitHub right now — https://github.com/ayushiii2707" },
     { q: "what's your final year project?", alts: ["final year project", "capstone project", "what is your capstone", "btech project", "major project", "fyp", "what's your last year project", "tell me about leblanc", "cwe aware project", "what are you researching", "research project"], keys: ["final", "capstone", "fyp", "btech", "major", "research"],
       a: "LeBlanc! A B.Tech capstone with three teammates, testing whether security scaffolding still makes today's LLMs write safer code — and how often 'fixed' code is secretly broken. Code: https://github.com/ayushiii2707/CWE-Aware-LLM-Code-Security-Repair", more: "The fun bit: it runs 6 LLMs (GPT-4o-mini, Gemini 2.5 Flash, Claude Haiku 4.5, DeepSeek and two GPT-OSS models) through a 2,700-run matrix, with an offline harness that fakes MySQL, LDAP and the network so 'fixed' code actually gets tested. It even ships as an MCP server coding agents can call." },
     /* casual & fun */
@@ -684,7 +682,22 @@ window.ASK = {
     keys: ["food", "eat", "colour", "color", "pet", "pets", "house", "hogwarts", "zodiac", "sign", "height", "relationship", "boyfriend", "single", "crush", "hometown", "live", "city", "born", "birthday", "salary", "siblings", "family", "school", "song", "singer", "artist", "anime", "show", "series", "game", "drink", "tea"],
     a: "Ooh, I haven't written that one down anywhere, so I'd rather not make it up! Ask the real me — ayushir2707@gmail.com — or ask about my hackathons, AI growth, or how I think.",
   },
-  fallback: "Hmm, I don't have a good answer for that one in my notes, and I'd rather not make something up! Try asking about my hackathons, Datazen, AI growth, or how I think — or just email me at ayushir2707@gmail.com.",
+  fallback: "Hmm, I don't have a good answer for that one in my notes or my GitHub, and I'd rather not make something up! Try asking about my projects (anything on github.com/ayushiii2707), hackathons, Datazen, or how I think — or just email me at ayushir2707@gmail.com.",
+};
+
+/* ---------------- GITHUB (live) ----------------
+   The ChatGPT app and Finder's Projects folder read your repos + READMEs live from GitHub (js/github.js).
+   aliases: extra words that should point at a repo. hide: repos to leave out. */
+window.GITHUB_EXTRA = {
+  aliases: {
+    "CWE-Aware-LLM-Code-Security-Repair": ["leblanc", "cwe"],
+    "LangBridge-Borrowing-Skills-Across-Robots-Through-Language": ["langbridge", "vla", "sawyer", "franka", "robotic", "robotics"],
+    "ADIS-Autonomous-Development-Inspection-System": ["adis", "elephant", "goldfish"],
+    "SentinelAI": ["sentinelai", "sentinel", "soc"],
+    "Hybrid-RAG-Chatbot": ["rag"],
+    "Flourish": ["flourish"],
+  },
+  hide: ["portfolio"],
 };
 
 /* ---------------- X PROFILE ---------------- */
